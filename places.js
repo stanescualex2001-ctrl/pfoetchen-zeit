@@ -97,7 +97,7 @@ Object.assign(SHOP, {
   tutu: { slot:"body", icon:"🩰", name:"Ballett-Tutu", price:55,
     svg:cloth("M96 186 Q150 214 204 186 L198 222 L256 250 Q244 266 228 258 Q214 272 198 262 Q182 276 166 264 Q150 278 134 264 Q118 276 102 262 Q86 272 72 258 Q56 266 44 250 L102 222 Z", "#ff9ccb"),
     side:cloth(SIDE_DRESS, "#ff9ccb") },
-  beret: { slot:"head", icon:"🇫🇷", name:"Pariser Mütze", price:35,
+  beret: { slot:"head", icon:"👒", name:"Pariser Mütze", price:35,
     svg:'<ellipse cx="158" cy="46" rx="52" ry="22" fill="#c9182f" stroke="#1d1424" stroke-width="3" transform="rotate(8 158 46)"/><path d="M158 24 v-12" stroke="#1d1424" stroke-width="6" stroke-linecap="round"/>',
     side:'<ellipse cx="224" cy="76" rx="36" ry="15" fill="#c9182f" stroke="#1d1424" stroke-width="3"/>' },
   tophat: { slot:"head", icon:"🎩", name:"Londoner Hut", price:35,
