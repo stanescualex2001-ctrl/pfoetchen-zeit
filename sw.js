@@ -1,6 +1,6 @@
 // Macht das Spiel offline spielbar. Mit Netz wird immer die neueste Version geladen.
-const CACHE = "pfoetchen-v3";
-const FILES = ["./", "index.html", "style.css", "dog.js", "game.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "pfoetchen-v4";
+const FILES = ["./", "index.html", "style.css", "dog.js", "game.js", "extra.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

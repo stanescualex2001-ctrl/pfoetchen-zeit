@@ -26,7 +26,7 @@ header button { background:none; border:0; font-size:20px; }
 
 #dogPos { transition:transform .8s ease-in-out; }
 #dog { cursor:pointer; transform-box:fill-box; transform-origin:center; }
-#dog .tail { transform-origin:228px 205px; animation:wag 1s ease-in-out infinite; }
+#dog .tail { transform-origin:225px 215px; animation:wag 1s ease-in-out infinite; }
 #dog.sad .tail, #dog.sleep .tail { animation:none; }
 @keyframes wag { 50% { transform:rotate(14deg); } }
 #dog.jump { animation:jump .5s; }
@@ -49,8 +49,8 @@ header button { background:none; border:0; font-size:20px; }
 /* blinzeln und atmen */
 #dog .open { transform-box:fill-box; transform-origin:center; animation:blink 4s infinite; }
 @keyframes blink { 0%, 94%, 100% { transform:scaleY(1); } 97% { transform:scaleY(.08); } }
-#front-dog { transform-origin:150px 280px; animation:breathe 3s ease-in-out infinite; }
-@keyframes breathe { 50% { transform:scale(1.012, 1.02); } }
+
+
 #dog.dance { animation:dance .7s infinite; }
 @keyframes dance { 25% { transform:translateY(-25px) rotate(-12deg); } 75% { transform:translateY(-25px) rotate(12deg); } }
 #dog .closed, #dog .frown, #dog .chew, #dog.sleep .open, #dog.sleep .smile, #dog.sleep .tongue,
@@ -71,7 +71,7 @@ header button { background:none; border:0; font-size:20px; }
 #actions button { background:#fff; border:0; border-bottom:4px solid var(--schwarz); border-radius:12px; padding:4px 2px; font-size:11px; line-height:1.15; }
 #actions button span { display:block; font-size:22px; line-height:1.2; }
 #actions button.on { background:#ffd9df; border-color:var(--rot); }
-#rooms { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); background:var(--schwarz); padding:4px 2px; gap:1px; }
+#rooms { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); background:var(--schwarz); padding:4px 2px; gap:1px; }
 #rooms button { background:none; border:0; border-radius:10px; color:#fff; font-size:8.5px; padding:4px 0; }
 #rooms button span { display:block; font-size:22px; }
 #rooms button.on { background:var(--rot); }
@@ -97,3 +97,34 @@ input { font:inherit; font-size:20px; text-align:center; width:100%; padding:10p
 .tricks { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
 .tricks button { font-size:16px; padding:16px 6px; border:4px solid var(--schwarz); border-radius:16px; background:var(--lila-hell); }
 .tricks button.lit { background:var(--rot); color:#fff; transform:scale(1.05); }
+
+/* ---------- Weihnachtsversion ---------- */
+#actions { max-height:150px; overflow-y:auto; align-content:start; }
+#side-dog .tail { transform-origin:90px 172px !important; }
+#side-dog .shin { transition:transform .3s; }
+#dog.walk .shin { animation:knee .44s ease-in-out infinite alternate; }
+@keyframes knee { 0% { transform:rotate(0); } 50% { transform:rotate(30deg); } 100% { transform:rotate(0); } }
+#side-dog .boot { fill:var(--boot, none); stroke:var(--boot, none); }
+.twinkle { animation:twinkle 1.4s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity:.35; } }
+.fire { transform-box:fill-box; transform-origin:bottom; animation:fire .5s ease-in-out infinite alternate; }
+@keyframes fire { to { transform:scale(1.08, .82); } }
+.snowdot { animation:snowdot 3s linear infinite; }
+@keyframes snowdot { to { transform:translateY(26px); opacity:0; } }
+.bubble { animation:bubble 1.8s ease-in infinite; pointer-events:none; }
+@keyframes bubble { from { transform:translateY(6px); } to { transform:translateY(-22px); opacity:0; } }
+.steam { animation:steam 4.5s ease-out infinite; opacity:0; pointer-events:none; }
+@keyframes steam { 20% { opacity:.4; } to { transform:translateY(-110px); opacity:0; } }
+.duck { animation:duck 2s ease-in-out infinite alternate; }
+@keyframes duck { to { transform:translate(-14px, 6px); } }
+.pop { position:absolute; bottom:-50px; width:50px; height:50px; border-radius:50%; border:2px solid #fff; z-index:3;
+       background:radial-gradient(circle at 32% 30%, #fff 0 8%, rgba(150,220,255,.55) 40%, rgba(200,160,255,.75)); animation:rise 3.2s linear forwards; }
+.pop.bad { background:radial-gradient(circle at 32% 30%, #fff 0 8%, rgba(255,90,100,.7) 40%, rgba(180,20,50,.85)); }
+@keyframes rise { to { transform:translateY(-480px); } }
+#snow { position:absolute; inset:0; overflow:hidden; pointer-events:none; display:none; }
+#room[data-room="park"] #snow, #room[data-room="pool"] #snow { display:block; }
+#snow i { position:absolute; top:-20px; color:#fff; font-style:normal; text-shadow:0 0 3px #8fb8e0; animation:snowfall linear infinite; }
+@keyframes snowfall { to { transform:translate(30px, 600px) rotate(300deg); } }
+#tint { position:absolute; inset:0; pointer-events:none; transition:background 2s; }
+#room[data-time="morning"] #tint { background:linear-gradient(rgba(255,200,150,.18), transparent 60%); }
+#room[data-time="evening"] #tint { background:linear-gradient(rgba(90,40,140,.38), rgba(255,110,60,.16)); }

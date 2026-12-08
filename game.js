@@ -29,7 +29,7 @@ const fresh = () => ({
   name:"", coins:20, stars:0, mute:false, last:Date.now(),
   needs:{ food:55, water:55, clean:50, teeth:45, potty:60, fun:60, energy:80 },
   dayNo:1, done:{}, bonus:false, party:false, sleeping:false, sleepSec:0,
-  mess:false, poop:false, owned:[], worn:[], makeup:{}
+  mess:false, poop:false, owned:[], worn:[], makeup:{}, giftDay:0, xmas:false
 });
 
 function load() {
@@ -85,6 +85,7 @@ function moveDog(x = 88, y = 240, scale = .75, ms = 800) {
 }
 const homeSpot = () => room === "bed" && S.sleeping ? moveDog(103, 235, .65)
                      : room === "bath" ? moveDog(88, 215)
+                     : room === "pool" ? moveDog(88, 195)
                      : room === "park" ? moveDog(102, 275, .65) : moveDog();
 
 /* Draußen: mit bewegten Beinen irgendwohin laufen */
@@ -99,13 +100,14 @@ async function walkTo(x, ms = 1200) {
 
 $("needs").innerHTML = Object.entries(NEEDS).map(([k, n]) =>
   `<div class="need" id="n-${k}"><span class="i">${n.icon}</span><div class="bar"><i></i></div>${n.label}</div>`).join("");
-$("dog").innerHTML = `<g id="front-dog">${DOG_FRONT}</g><g id="side-dog">${DOG_SIDE}</g>`;
+$("dog").innerHTML = `${DOG_DEFS}<g id="front-dog">${DOG_FRONT}</g><g id="side-dog">${DOG_SIDE}</g>`;
 
 function wear() {
-  for (const slot of ["body", "neck", "eyes", "head"]) {
+  for (const slot of ["body", "neck", "eyes", "head", "feet"]) {
     const items = S.worn.filter(k => SHOP[k] && SHOP[k].slot === slot).map(k => SHOP[k]);
     $("wear-" + slot).innerHTML = items.map(i => i.svg).join("");
-    $("side-" + slot).innerHTML = items.map(i => i.side).join("");
+    if (slot === "feet") $("side-dog").style.setProperty("--boot", items.length ? "#c9182f" : "none");
+    else $("side-" + slot).innerHTML = items.map(i => i.side).join("");
   }
   for (const [k, m] of Object.entries(MAKEUP)) {
     const choice = S.makeup[k], color = COLORS[choice];
@@ -156,7 +158,8 @@ function render() {
   $("stars").textContent = S.stars;
   $("mute").textContent = S.mute ? "🔇" : "🔊";
   $("title").textContent = "🐾 " + (S.name || "Pfötchen-Zeit");
-  $("day").textContent = "Tag " + S.dayNo;
+  $("day").textContent = `Tag ${S.dayNo} · ${TIMES[dayTime()]}`;
+  $("room").dataset.time = dayTime();
   $("room").classList.toggle("night", S.sleeping);
   $("dog").classList.toggle("sleep", S.sleeping);
   $("dog").classList.toggle("sad", !S.sleeping && Object.values(S.needs).some(v => v < 30));
@@ -180,16 +183,19 @@ const ROOMS = {
   living:  { icon:"🏠", label:"Wohnen" },
   kitchen: { icon:"🍽️", label:"Küche" },
   bath:    { icon:"🛁", label:"Bad" },
-  bed:     { icon:"🛏️", label:"Schlafen" },
-  closet:  { icon:"👗", label:"Anziehen" },
-  styling: { icon:"💄", label:"Schminken" },
-  park:    { icon:"🌳", label:"Draußen" }
+  pool:    { icon:"♨️", label:"Pool" },
+  bed:     { icon:"🛏️", label:"Bett" },
+  closet:  { icon:"👗", label:"Mode" },
+  styling: { icon:"💄", label:"Beauty" },
+  park:    { icon:"🌲", label:"Raus" }
 };
 
 function actions() {
   const list = {
     living: [
       ["🎤", "Sprich mit mir", talk, "bTalk"],
+      ["🎁", "Geschenk", openGift, "bGift"],
+      ["🎵", "Tanzen", dance, "bDance"],
       ["🦴", "Knochen-Versteck", () => canPlay() && boneGame(1)],
       ["🐕", "Tricks merken", () => canPlay() && trickGame()]
     ],
@@ -206,10 +212,18 @@ function actions() {
       ...Object.entries(MAKEUP).map(([k, m]) => [m.icon, (S.makeup[k] ? "✔ " : "") + m.name, () => paint(k), "mk-btn-" + k]),
       ["🧽", "Abschminken", cleanFace, "bClean"]
     ],
-    park: [
+    pool: [
+      ["💦", (pool.bubbles ? "✔ " : "") + "Blubbern", () => poolToggle("bubbles"), "bBubbles"],
+      ["🌈", "Lichtfarbe", () => poolToggle("light"), "bLight"],
+      ["🦆", (pool.duck ? "✔ " : "") + "Ente", () => poolToggle("duck"), "bDuck"],
+      ["🎶", "Entspannen", relax, "bRelax"],
+      ["🔵", "Blasen-Spiel", popGame, "bPop"]
+    ],
+    park: leash ? [["✋", "Leine abmachen", stopLeash, "bLeashStop"]] : [
+      ["🦮", "An die Leine", startLeash, "bLeash"],
       ["🐾", "Pipi & Kaka", business, "bBusiness"],
-      ["🚶", "Spazieren", walk, "bWalk"],
       ["🎾", "Ball werfen", ball, "bBall"],
+      ["⛄", "Schneemann", buildSnowman, "bSnow"],
       ...(S.poop ? [["🛍️", "Häufchen wegräumen", pickUp, "bBag"]] : [])
     ]
   }[room];
@@ -231,10 +245,14 @@ function goto(next, force) {
   if (!force) {
     if (busy) return;
     if (S.sleeping) return say("Pssst … ich schlafe gerade.");
+    if (popping && next !== room) return say("Erst das Blasen-Spiel fertig spielen!");
     if (room === "park" && S.poop && next !== "park") return say("Erst das Häufchen wegräumen! 🛍️");
   }
   stopRub();
+  stopLeash();
   room = next;
+  snowParts = 0;
+  $("room").dataset.room = room;
   $("back").innerHTML = SCENES[room].back;
   $("front").innerHTML = SCENES[room].front;
   if ($("blanket")) $("blanket").style.display = S.sleeping ? "" : "none";
@@ -249,6 +267,7 @@ function goto(next, force) {
   for (const k in ROOMS) $("go-" + k).classList.toggle("on", k === room);
   sayUntil = 0;
   actions(); things(); render();
+  if (room === "pool") poolScene();
 }
 
 for (const [k, r] of Object.entries(ROOMS)) {
@@ -312,9 +331,14 @@ const FOODS = {
   carrot:  { icon:"🥕", name:"Karotte",       gain:{ food:12, teeth:8 } },
   apple:   { icon:"🍎", name:"Apfelstück",    gain:{ food:10, water:5 } },
   biscuit: { icon:"🍪", name:"Hundekeks",     gain:{ food:8, fun:12 } },
+  fish:    { icon:"🐟", name:"Lachs",         gain:{ food:25, clean:3 } },
+  pumpkin: { icon:"🎃", name:"Kürbis",        gain:{ food:14, water:4 } },
+  banana:  { icon:"🍌", name:"Banane",        gain:{ food:12, fun:6 } },
+  rice:    { icon:"🍚", name:"Reis",          gain:{ food:22 } },
   water:   { icon:"💧", name:"Wasser",        gain:{ water:35 } },
   choco:   { icon:"🍫", name:"Schokolade",    bad:"Nein danke! Schokolade ist für Hunde giftig. 🚫" },
-  grapes:  { icon:"🍇", name:"Trauben",       bad:"Lieber nicht! Trauben machen Hunde sehr krank. 🚫" }
+  grapes:  { icon:"🍇", name:"Trauben",       bad:"Lieber nicht! Trauben machen Hunde sehr krank. 🚫" },
+  onion:   { icon:"🧅", name:"Zwiebel",       bad:"Bloß nicht! Zwiebeln sind für Hunde giftig. 🚫" }
 };
 
 async function eat(key) {
@@ -442,6 +466,7 @@ async function business() {
   if (S.poop) return say("Erst das Häufchen wegräumen! 🛍️");
   if (S.needs.potty > 80) return say("Ich muss gerade nicht.");
   busy = true;
+  $("scroll").removeAttribute("transform");
   say("Zum Baum … Pipi! 💦", 6000);
   await walkTo(30, 1300);
   $("dog").classList.add("squat");
@@ -468,23 +493,8 @@ function pickUp() {
   task("walk");
 }
 
-async function walk() {
-  if (S.needs.energy < 20) return say("Zu müde zum Spazieren.");
-  if (S.poop) return say("Erst das Häufchen wegräumen! 🛍️");
-  busy = true;
-  say("Gassi! Schnüffel, schnüffel …", 4000);
-  $("clouds").classList.add("move");
-  const route = (async () => { await walkTo(210, 1600); await walkTo(5, 2400); await walkTo(102, 1200); })();
-  for (let i = 0; i < 8; i++) { float(["🦋", "🌼", "🍂", "🐿️"][i % 4]); beep(300 + i % 2 * 100); await wait(600); }
-  await route;
-  $("clouds").classList.remove("move"); face(false);
-  add("fun", 20); add("energy", -10); S.coins += 4;
-  busy = false;
-  say("Das war ein schöner Spaziergang!");
-  task("walk");
-}
-
 async function ball() {
+  if (leash) return;
   if (S.needs.energy < 20) return say("Zu müde zum Rennen.");
   if (S.poop) return say("Erst das Häufchen wegräumen! 🛍️");
   busy = true;
@@ -657,7 +667,7 @@ function tick() {
   } else if (S.needs.potty > 15) pottyWait = 0;
 
   // Draußen läuft sie auch von allein ein bisschen herum.
-  if (room === "park" && !busy && !S.poop && !document.hidden && Math.random() < .18) stroll();
+  if (room === "park" && !busy && !leash && !S.poop && !document.hidden && Math.random() < .12) stroll();
 
   render(); checkParty(); save();
 }
@@ -667,27 +677,3 @@ async function stroll() {
   await walkTo(10 + Math.random() * 190, 1100);
   busy = false;
 }
-
-/* ---------- Start ---------- */
-$("mute").onclick = () => { S.mute = !S.mute; render(); save(); };
-
-function welcome() {
-  open(`<h2>🐾 Willkommen!</h2>
-    <p>Eine kleine Shih-Tzu-Hündin sucht ein Zuhause. Wie soll sie heißen?</p>
-    <input id="name" maxlength="14" placeholder="z. B. Luna, Mila, Bella" autocomplete="off">
-    <button class="btn red" id="start">Ich kümmere mich um sie!</button>`, null);
-  $("start").onclick = () => {
-    const name = $("name").value.trim();
-    if (!name) return $("name").focus();
-    S.name = name; S.last = Date.now(); close(); save();
-    say(`Hallo! Ich bin ${name}. 💜`); anim("jump"); beep(523, 659, 784);
-  };
-}
-
-wear();
-goto(S.sleeping ? "bed" : "living", true);
-tick();
-if (!S.name) welcome();
-setInterval(tick, 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
