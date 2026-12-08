@@ -207,7 +207,7 @@ function actions() {
     ],
     bed: [S.sleeping ? ["☀️", "Aufwecken", wakeUp, "bSleep"] : ["🌙", "Licht aus, ins Bett", goSleep, "bSleep"]],
     closet: Object.entries(SHOP).map(([k, s]) =>
-      [s.icon, (S.worn.includes(k) ? "✔ " : "") + s.name + (S.owned.includes(k) ? "" : `<br>${s.price} 💰`), () => dress(k), "item-" + k]),
+      [s.icon, (S.worn.includes(k) ? "✔ " : "") + s.name + "", () => dress(k), "item-" + k]),
     styling: [
       ...Object.entries(MAKEUP).map(([k, m]) => [m.icon, (S.makeup[k] ? "✔ " : "") + m.name, () => paint(k), "mk-btn-" + k]),
       ["🧽", "Abschminken", cleanFace, "bClean"]
@@ -303,7 +303,7 @@ function checkParty() {
   const full = Object.keys(NEEDS).every(k => n[k] >= (k === "energy" ? 60 : 80));
   if (S.party || !full || S.sleeping || busy || $("overlay").classList.contains("show")) return;
   S.party = true; S.coins += 25;
-  say("🎉 SUPERGLÜCKLICH! Alles ist voll! +25 💰", 6000);
+  say("🎉 SUPERGLÜCKLICH! Alles ist voll!", 6000);
   beep(523, 659, 784, 659, 784, 1047, 784, 1047);
   anim("dance", 5000);
   const bits = ["🎉", "💜", "⭐", "❤️", "🎀", "✨"];

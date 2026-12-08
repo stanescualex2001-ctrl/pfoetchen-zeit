@@ -188,3 +188,5 @@ header .who + .chip { display:none; }
 .smoke { animation:steam 2.5s ease-out forwards; opacity:0; }
 #room[data-room="bus"] #snow, #room[data-room="paris"] #snow, #room[data-room="london"] #snow { display:block; }
 .surprise { pointer-events:auto; }
+
+header .chip { display:none; }

@@ -71,7 +71,7 @@ eat = async key => {
   S.lastFood = key;
   if (key === "biscuit") S.treats++;
   add("teeth", -8);                                   // nach dem Essen: Zähne putzen
-  if (key === favorite()) { add("fun", 15); S.coins += 5; say(`Mein Lieblingsessen! Du kennst mich so gut. +5 💰`, 4000); float("💖"); float("💖"); }
+  if (key === favorite()) { add("fun", 15); S.coins += 5; say(`Mein Lieblingsessen! Du kennst mich so gut.`, 4000); float("💖"); float("💖"); }
   render(); save();
 };
 

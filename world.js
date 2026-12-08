@@ -10,10 +10,7 @@ if (!S.world) {
   S.cutDay = S.dayNo - 1; S.nailDay = S.dayNo - 3; S.style = 0;
 }
 S.dayClock = S.dayClock || 0;
-const price = cost => {
-  if (S.coins < cost) { say(`Das kostet ${cost} 💰. Du hast ${S.coins}. Spielen oder Spazieren bringt Münzen!`, 4000); return false; }
-  S.coins -= cost; save(); render(); return true;
-};
+const price = () => true;                                    // alles ist gratis
 
 /* Aufgaben gibt es nicht mehr: nur noch spielen */
 task = id => {
@@ -41,6 +38,7 @@ function looks() {
 
 /* ---------- Räume und Etagen ---------- */
 Object.assign(ROOMS, {
+  meadow: { icon:"🦴", label:"Hundewiese" },
   salon:  { icon:"✂️", label:"Salon" },
   vet:    { icon:"🩺", label:"Tierarzt" },
   bus:    { icon:"🚌", label:"Bus" },
@@ -51,7 +49,7 @@ const FLOORS = {
   ground: { label:"🏠 Erdgeschoss", rooms:["living", "kitchen"] },
   first:  { label:"🛁 1. Stock",    rooms:["bath", "closet", "styling"] },
   second: { label:"🛏️ 2. Stock",    rooms:["bed", "pool"] },
-  out:    { label:"🌲 Raus",        rooms:["park", "bus"] },
+  out:    { label:"🌲 Raus",        rooms:["park", "meadow", "bus"] },
   town:   { label:"🏙️ Stadt",       rooms:["salon", "vet"] }
 };
 const TRIPS = ["paris", "london"];
@@ -81,6 +79,7 @@ goto = (next, force) => {
   if (popping && next !== room) popGame();
   couch = false;
   $("spots") && ($("spots").innerHTML = "");
+  $("patch")?.remove();
   prevGoto(next, force);
   if (room !== next) return;                                  // wurde abgelehnt
   const to = floorOf(room);
@@ -127,14 +126,16 @@ actions = () => {
     return;
   }
   const lists = {
-    salon: [["🧼", "Waschen 4💰", salonWash, "bSalonWash"], ["💨", "Föhnen 2💰", salonBlow, "bBlow"], ["🖌️", "Bürsten 2💰", salonBrush, "bSalonBrush"],
-            ["✂️", "Schneiden 6💰", salonCut, "bCut"], ["💇", "Frisur 3💰", salonStyle, "bStyle"], ["🎨", "Strähnen 3💰", () => salonColor("hair", 3), "bStrands"],
-            ["💅", "Lack 2💰", () => salonColor("nails", 2), "bPolish"], ["🐾", "Krallen 2💰", salonClaws, "bClaws"], ["🧴", "Parfüm 2💰", salonScent, "bScent"], ["✋", "Massage", massage, "bMassage"]],
+    salon: [["🧼", "Waschen", salonWash, "bSalonWash"], ["💨", "Föhnen", salonBlow, "bBlow"], ["🖌️", "Bürsten", salonBrush, "bSalonBrush"],
+            ["✂️", "Schneiden", salonCut, "bCut"], ["💇", "Frisur", salonStyle, "bStyle"], ["🎨", "Strähnen", () => salonColor("hair", 3), "bStrands"],
+            ["💅", "Lack", () => salonColor("nails", 2), "bPolish"], ["🐾", "Krallen", salonClaws, "bClaws"], ["🧴", "Parfüm", salonScent, "bScent"], ["✋", "Massage", massage, "bMassage"]],
     vet:   [["🩺", "Abhorchen", VET.heart, "bHeart"], ["🌡️", "Fieber", VET.fever, "bFever"], ["⚖️", "Wiegen", VET.weigh, "bWeigh"], ["👁️", "Augen", VET.eyes, "bEyes"], ["👂", "Ohren", VET.ears, "bEars"],
-            ["🦷", "Zähne", VET.mouth, "bMouth"], ["🐞", "Fell absuchen", VET.ticks, "bTicks"], ["🩹", "Pflaster", VET.paw, "bPaw"], ["💉", "Impfen 5💰", VET.shot, "bShot"], ["💊", "Wurmkur 3💰", VET.worm, "bWorm"]],
-    bus:   [["🗼", "Nach Paris 8💰", () => travel("paris"), "bParis"], ["🎡", "Nach London 8💰", () => travel("london"), "bLondon"]],
-    paris: [["📸", "Foto machen", photo, "bPhoto"], ["🥖", "Hunde-Crêpe 2💰", () => snack("🥞", "Oh là là, lecker!"), "bSnack"], ["🎀", "Souvenir", () => dress("beret"), "bSouvenir"], ["🚌", "Nach Hause", () => travel("bus"), "bHome"]],
-    london:[["📸", "Foto machen", photo, "bPhoto"], ["🍪", "Hunde-Keks 2💰", () => snack("🍪", "Very tasty!"), "bSnack"], ["🎩", "Souvenir", () => dress("tophat"), "bSouvenir"], ["🚌", "Nach Hause", () => travel("bus"), "bHome"]]
+            ["🦷", "Zähne", VET.mouth, "bMouth"], ["🐞", "Fell absuchen", VET.ticks, "bTicks"], ["🩹", "Pflaster", VET.paw, "bPaw"], ["💉", "Impfen", VET.shot, "bShot"], ["💊", "Wurmkur", VET.worm, "bWorm"]],
+    meadow:[["🐕", "Sitz", TRICKS.sit, "bSit"], ["🛌", "Platz", TRICKS.down, "bDown"], ["🙋", "Männchen", TRICKS.beg, "bBeg"], ["🔄", "Rolle", TRICKS.roll, "bRoll"], ["🐾", "Pfote", TRICKS.paw, "bGivePaw"],
+            ["🥏", "Frisbee", frisbee, "bFrisbee"], ["🧶", "Zerrspiel", tug, "bTug"], ["👃", "Schnüffeln", sniff, "bSniff"], ["🕳️", "Buddeln", dig, "bDig"], ["🐩", "Freunde", friends, "bFriends"]],
+    bus:   [["🗼", "Nach Paris", () => travel("paris"), "bParis"], ["🎡", "Nach London", () => travel("london"), "bLondon"]],
+    paris: [["📸", "Foto machen", photo, "bPhoto"], ["🥖", "Hunde-Crêpe", () => snack("🥞", "Oh là là, lecker!"), "bSnack"], ["🎀", "Souvenir", () => dress("beret"), "bSouvenir"], ["🚌", "Nach Hause", () => travel("bus"), "bHome"]],
+    london:[["📸", "Foto machen", photo, "bPhoto"], ["🍪", "Hunde-Keks", () => snack("🍪", "Very tasty!"), "bSnack"], ["🎩", "Souvenir", () => dress("tophat"), "bSouvenir"], ["🚌", "Nach Hause", () => travel("bus"), "bHome"]]
   };
   if (lists[room]) return fill(lists[room]);
 
@@ -142,14 +143,17 @@ actions = () => {
   const box = $("actions"), more = list => list.forEach(a => box.appendChild(button(a)));
   if (room === "living") {
     more([["📺", tvChannel ? "Programm wechseln" : "Fernseher an", zap, "bTv"], ["🛋️", couch ? "Aufstehen" : "Auf dem Sofa chillen", chill, "bCouch"], ["🦴", "Kauknochen", chew, "bChew"]]);
-    box.style.setProperty("--cols", 4);
+    more([["✋", "Kraulen", scratch, "bScratch"], ["🤗", "Kuscheln", cuddle, "bCuddle"]]);
+    box.style.setProperty("--cols", 5);
   }
+  if (room === "bath") { more([["🐾", "Pfoten waschen", paws, "bPaws"]]); box.style.setProperty("--cols", 4); }
+  if (room === "bed" && !S.sleeping) { more([["📖", "Geschichte", story, "bStory"], ["🧸", "Teddy", teddy, "bTeddy"]]); box.style.setProperty("--cols", 3); }
   if (room === "kitchen") {
     for (const b of box.querySelectorAll('[id^="food-"]')) {
       const k = b.id.slice(5);
       if (k in PRICES) b.insertAdjacentHTML("beforeend", `<em class="stock">${S.pantry[k] || 0}</em>`);
     }
-    box.prepend(button(["🛒", "Einkaufen", market, "bMarket"]));
+    box.prepend(button(["🛒", "Einkaufen", market, "bMarket"]), button(["🧽", "Napf putzen", cleanBowl, "bBowl"]));
   }
   if (room === "styling") { more([["🐾", "Nägel schneiden", trimNails, "bNails"], ["💇", "Frisur", homeStyle, "bHomeStyle"]]); box.style.setProperty("--cols", 5); }
 };
@@ -158,6 +162,7 @@ actions = () => {
 function finishRub() {
   const r = rub;
   stopRub();
+  $("patch")?.remove();
   r?.done?.(r.n);
   actions(); sayUntil = Date.now() + 3000; render();
 }
@@ -235,7 +240,7 @@ function homeStyle() {
 
 /* ---------- Salon und Tierarzt: alles selber machen ---------- */
 $("foam").insertAdjacentHTML("afterend", '<g id="spots"></g>');
-for (const k in SHOP) SHOP[k].price = Math.ceil(SHOP[k].price / 2);        // Kleidung halb so teuer
+for (const k in SHOP) SHOP[k].price = 0;                                   // Kleidung ist gratis
 
 /* Werkzeug in die Hand nehmen: reiben, so lange du willst. result kommt einmal nach ein paar Strichen. */
 function care({ id, tool, text, zone = "dog", step = 32, float:icon = "✨", sound = 700, each, result, done }) {
@@ -283,7 +288,7 @@ function salonCut() {
 }
 function salonStyle() {
   open(`<h2>💇 Welche Frisur?</h2>` + HAIRSTYLES.map((h, i) =>
-    `<div class="row"><span class="t">${h.name}</span><button data-style="${i}">${i === (S.style || 0) ? "✔" : "3 💰"}</button></div>`).join(""), "Zurück");
+    `<div class="row"><span class="t">${h.name}</span><button data-style="${i}">${i === (S.style || 0) ? "✔" : "Nehmen"}</button></div>`).join(""), "Zurück");
   $("panel").querySelectorAll("[data-style]").forEach(b => b.onclick = () => {
     const i = +b.dataset.style;
     if (i === (S.style || 0)) return close();
@@ -358,12 +363,11 @@ function snack(icon, text) {
 /* ---------- Supermarkt und Vorrat ---------- */
 const PRICES = { dry:1, wet:2, chicken:3, carrot:1, apple:1, biscuit:1, fish:3, pumpkin:1, banana:1, rice:1 };
 function market() {
-  open(`<h2>🛒 Supermarkt</h2><p>Du hast <b>${S.coins} 💰</b></p>` + Object.entries(PRICES).map(([k, cost]) =>
-    `<div class="row"><span style="font-size:24px">${FOODS[k].icon}</span><span class="t">${FOODS[k].name}<br><small>Zuhause: ${S.pantry[k] || 0}</small></span><button data-buy="${k}">${cost} 💰</button></div>`).join(""), "Fertig");
+  open(`<h2>🛒 Supermarkt</h2><p>Alles gratis. Tipp so oft du willst.</p>` + Object.entries(PRICES).map(([k, cost]) =>
+    `<div class="row"><span style="font-size:24px">${FOODS[k].icon}</span><span class="t">${FOODS[k].name}<br><small>Zuhause: ${S.pantry[k] || 0}</small></span><button data-buy="${k}">+1</button></div>`).join(""), "Fertig");
   $("panel").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
     const k = b.dataset.buy;
-    if (S.coins < PRICES[k]) return beep(200, 150);
-    S.coins -= PRICES[k]; S.pantry[k] = (S.pantry[k] || 0) + 1; beep(988, 1319);
+    S.pantry[k] = (S.pantry[k] || 0) + 1; beep(988, 1319);
     const scroll = $("panel").scrollTop; market(); $("panel").scrollTop = scroll; actions(); save(); render();
   });
 }
@@ -387,13 +391,10 @@ openGift = () => {
     const k = missing[Math.floor(Math.random() * missing.length)];
     S.owned.push(k); S.worn = [...S.worn.filter(w => SHOP[w] && SHOP[w].slot !== SHOP[k].slot), k]; wear();
     icon = SHOP[k].icon; text = `Neue Kleidung: <b>${SHOP[k].name}</b>! Sie hat es gleich angezogen.`;
-  } else if (kind < .8) {
+  } else {
     const keys = Object.keys(PRICES).sort(() => Math.random() - .5).slice(0, 3);
     keys.forEach(k => S.pantry[k] = (S.pantry[k] || 0) + 2);
     icon = "🧺"; text = "Ein Futterkorb: " + keys.map(k => "2× " + FOODS[k].name).join(", ");
-  } else {
-    const coins = 20 + Math.floor(Math.random() * 30);
-    S.coins += coins; icon = "💰"; text = `<b>${coins} Münzen</b>!`;
   }
   add("fun", 10); save(); render(); beep(523, 659, 784, 1047);
   open(`<div class="big">🎁</div><h2>Tagesgeschenk</h2><div class="big">${icon}</div><p>${text}</p>`, "Danke!");
@@ -496,6 +497,89 @@ wakeUp = () => {
   const day = S.dayNo;
   prevWake();
   if (S.dayNo !== day) { S.dayClock = 0; looks(); save(); render(); }
+};
+
+/* ---------- Hundewiese: Training, Spielen und Hundefreunde ---------- */
+SCENES.meadow = { back: sky("#8fc4f0", "#e8f5ff", "meadowsky") +
+  `<path d="M-200 350 Q40 285 180 340 Q300 290 600 345 V380 H-200 Z" fill="#cfe3f3"/><rect x="-200" y="365" width="800" height="210" fill="#f4f9ff"/>
+   ${xmasTree(48, 380, 150)}${xmasTree(358, 372, 120)}
+   <path d="M-200 352 H600 M-200 372 H600" stroke="#9a6a43" stroke-width="7"/>
+   ${[-8, 40, 88, 136, 184, 232, 280, 328, 376].map(x => `<rect x="${x}" y="338" width="10" height="48" rx="3" fill="#9a6a43"/>`).join("")}` +
+  lights(130), front:"" };
+
+/* Eine Fläche im Raum, auf der man reiben kann */
+function patch(x, y, rx, ry, color) {
+  $("patch")?.remove();
+  $("things").insertAdjacentHTML("afterend", `<ellipse id="patch" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}" fill-opacity=".5" stroke="#ffd34d" stroke-width="3" stroke-dasharray="7 5"/>`);
+}
+const pose = (transform, text, ms = 2200) => {
+  stopRub(); actions(); homeSpot(); say(text, ms + 800); beep(523, 784);
+  $("dog").animate([{ transform:"none" }, { transform, offset:.2 }, { transform, offset:.85 }, { transform:"none" }], { duration:ms, easing:"ease-in-out" });
+  add("fun", 5); float("⭐"); render(); save();
+};
+const TRICKS = {
+  sit:  () => pose("translateY(8px) scale(1.03, .97)", "Sitz! … Brav! 🦴"),
+  down: () => pose("translateY(48px) scale(1.14, .68)", "Platz! … Ich liege ganz still."),
+  beg:  () => pose("translateY(-34px) scale(.93, 1.12)", "Männchen! Schau, wie groß ich bin!"),
+  roll: () => pose("rotate(360deg)", "Rolle! Huiii!", 1600),
+  paw:  () => spots([[182, 266, "🐾"]], "Gib Pfote! Tipp auf meine Pfote.", () => beep(659, 988), "High five! ✋🐾")
+};
+async function frisbee() {
+  stopRub(); actions(); busy = true; say("Fang das Frisbee! 🥏", 3000);
+  $("things").insertAdjacentHTML("beforeend", '<g id="frisbee"><text font-size="40" text-anchor="middle">🥏</text></g>');
+  $("frisbee").animate([{ transform:"translate(-30px, 400px)" }, { transform:"translate(200px, 200px) rotate(15deg)", offset:.55 }, { transform:"translate(200px, 380px)" }], { duration:1500, fill:"forwards" });
+  beep(300, 500, 800); await wait(650); await anim("jump"); await wait(500);
+  $("frisbee")?.remove(); busy = false; add("fun", 15); add("water", -4); add("energy", -3);
+  say("Gefangen! Nochmal! 🎉"); float("💖"); render(); save();
+}
+async function friends() {
+  stopRub(); actions(); busy = true; say("Schau, meine Freunde Bello und Luna! 🐕", 5000);
+  const dogs = [["#c9894a", "#8a5a2b", -60, 62, 1], ["#f4f4f4", "#8d8d99", 460, 338, -1]];
+  dogs.forEach(([fur, spot, from, to, dir], i) => {
+    $("things").insertAdjacentHTML("beforeend", `<g class="friend" id="friend${i}"><g transform="scale(${dir * 2} 2)">${miniDog(fur, spot)}</g></g>`);
+    $("friend" + i).animate([{ transform:`translate(${from}px, 462px)` }, { transform:`translate(${to}px, 462px)`, offset:.25 },
+      { transform:`translate(${to}px, 440px)`, offset:.4 }, { transform:`translate(${to}px, 462px)`, offset:.55 },
+      { transform:`translate(${to}px, 462px)`, offset:.75 }, { transform:`translate(${from}px, 462px)` }], { duration:5000, fill:"forwards" });
+  });
+  await wait(1500); beep(400, 600, 400); await anim("jump"); float("💖"); float("🐾"); await wait(600); await anim("spin"); await wait(2200);
+  document.querySelectorAll(".friend").forEach(f => f.remove());
+  busy = false; add("fun", 30); say("Das war schön. Hunde brauchen Freunde! 💜", 4000); render(); save();
+}
+function sniff() {
+  const winner = Math.floor(Math.random() * 3);
+  const places = [[55, 262], [150, 284], [248, 262]].map(([x, y], i) => [x, y, "🌿", i]);
+  spots(places, "Wo ist der Knochen? Tipp die Büsche an!", ([, , , i]) => {
+    if (i === winner) { float("🦴"); beep(523, 659, 784, 1047); say("Da ist der Knochen! 🦴", 600000); } else beep(220);
+  }, "Gut geschnüffelt! 👃");
+}
+const dig = () => {
+  const find = ["🦴 einen alten Knochen", "🎾 einen Tennisball", "⭐ einen goldenen Stern", "🧦 eine verlorene Socke", "🌰 eine Nuss"][Math.floor(Math.random() * 5)];
+  care({ id:"bDig", tool:"🐾", text:"Buddel im gelben Kreis!", zone:"patch", step:26, float:"❄️", sound:200, result:`Gefunden: ${find}!` });
+  patch(332, 442, 46, 20, "#8a5a2b");
+};
+const tug = () => care({ id:"bTug", tool:"🧶", text:"Zieh am Spielzeug hin und her!", zone:"dog", step:40, float:"💨", sound:260,
+  each:() => { add("fun", 1.5); render(); }, result:"Grrr … das macht Spaß!" });
+const cuddle = () => care({ id:"bCuddle", tool:"🤗", text:"Kuschel mit mir.", float:"💖", sound:392,
+  each:() => { add("fun", 1.5); render(); }, result:"Ich hab dich lieb! 💜" });
+const scratch = () => care({ id:"bScratch", tool:"✋", text:"Kraul mir Bauch und Ohren.", float:"💜", sound:330,
+  each:() => { add("fun", 1); render(); }, result:"Ooooh, genau da! 😌" });
+
+/* ---------- Was ein Hund zu Hause noch braucht ---------- */
+const paws = () => care({ id:"bPaws", tool:"🧽", text:"Wisch meine Pfoten sauber.", zone:"dog", step:30, float:"💧", sound:600,
+  each:() => { add("clean", 1); render(); }, result:"Saubere Pfoten, sauberes Haus!" });
+const cleanBowl = () => {
+  care({ id:"bBowl", tool:"🧽", text:"Putz meinen Napf.", zone:"patch", step:20, float:"✨", sound:900,
+    each:() => {}, result:"Der Napf glänzt! Frisches Wasser schmeckt besser." });
+  patch(295, 448, 50, 26, "#bfe6ff");
+};
+const STORIES = ["Es war einmal ein kleiner Hund, der den Mond anbellte. Der Mond lächelte zurück.",
+  "Mimy fand im Schnee einen Stern. Sie brachte ihn dem Weihnachtsmann und bekam einen Knochen.",
+  "Eine schwarze Katze und ein Shih Tzu wurden beste Freunde. Seitdem teilen sie sich den Teppich."];
+const story = () => { S.story = ((S.story || 0) + 1) % STORIES.length; say("📖 " + STORIES[S.story], 9000); beep(392, 330, 262); add("fun", 8); render(); save(); };
+const teddy = () => {
+  if ($("teddy")) { $("teddy").remove(); return say("Der Teddy macht auch Pause."); }
+  $("things").insertAdjacentHTML("beforeend", '<text id="teddy" x="325" y="372" font-size="52" text-anchor="middle">🧸</text>');
+  say("Mein Teddy! Jetzt schlafe ich besser.", 4000); anim("jump"); add("fun", 8); render(); save();
 };
 
 /* ---------- Start ---------- */

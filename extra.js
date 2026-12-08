@@ -27,7 +27,7 @@ function openGift() {
   const coins = 8 + Math.floor(Math.random() * 18);
   S.coins += coins; add("fun", 10);
   save(); render(); anim("spin"); beep(523, 659, 784, 1047);
-  open(`<div class="big">🎁</div><h2>Frohe Weihnachten!</h2><p>Im Geschenk waren <b>${coins} 💰</b>.</p>`, "Danke!");
+  open(`<div class="big">🎁</div><h2>Frohe Weihnachten!</h2><p>Im Geschenk war eine Weihnachtsmütze für Mimy!</p>`, "Danke!");
 }
 async function dance() {
   if (S.needs.energy < 20) return say("Zu müde zum Tanzen.");
