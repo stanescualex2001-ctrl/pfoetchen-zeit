@@ -128,3 +128,11 @@ input { font:inherit; font-size:20px; text-align:center; width:100%; padding:10p
 #tint { position:absolute; inset:0; pointer-events:none; transition:background 2s; }
 #room[data-time="morning"] #tint { background:linear-gradient(rgba(255,200,150,.18), transparent 60%); }
 #room[data-time="evening"] #tint { background:linear-gradient(rgba(90,40,140,.38), rgba(255,110,60,.16)); }
+/* ---------- Schlauer: Wunsch-Knopf leuchtet, passende Kleidung ---------- */
+#bubble { cursor:pointer; }
+#actions button.hint { animation:hint .9s ease-in-out infinite alternate; }
+@keyframes hint { from { box-shadow:0 0 0 0 #ffd34d; background:#fff; } to { box-shadow:0 0 0 4px #ffd34d; background:#fff3b0; } }
+/* Im Wasser keine Kleidung, im Bett nur Halsband */
+#room[data-room="bath"] #wear-body, #room[data-room="bath"] #wear-head, #room[data-room="bath"] #wear-neck, #room[data-room="bath"] #wear-feet, #room[data-room="bath"] #wear-eyes,
+#room[data-room="pool"] #wear-body, #room[data-room="pool"] #wear-feet, #room[data-room="pool"] #wear-neck,
+#room.sleeping #wear-body, #room.sleeping #wear-head, #room.sleeping #wear-eyes, #room.sleeping #wear-feet { display:none; }
