@@ -23,13 +23,6 @@ function wish() {
   if (n.teeth < 45) return w("Meine Zähne müssen geputzt werden.", "bath", "bTeeth");
   if (n.clean < 45) return w("Ich bin schmutzig. Ab in die Wanne!", "bath", "bShower");
 
-  // Alles Dringende erledigt: jetzt die Tagesaufgaben
-  if (open_("food") && n.food <= 85) return w(`Frühstück? Ich träume von ${FOODS[favorite()].name}.`, "kitchen", "food-" + favorite());
-  if (open_("water") && n.water <= 85) return w("Gibst du mir frisches Wasser?", "kitchen", "food-water");
-  if (open_("teeth") && n.teeth <= 85) return w("Putzen wir meine Zähne?", "bath", "bTeeth");
-  if (open_("wash") && n.clean <= 85) return w("Bürstest du mein Fell?", "bath", "bFur");
-  if (open_("walk")) return w("Gehen wir an der Leine spazieren?", "park", "bLeash");
-  if (open_("focus")) return w("Jetzt will ich mit dir knobeln!", here("living", "pool"), room === "pool" ? "bPop" : "bBone");
   if (dayTime() === "evening") return w("Es ist Abend und alles ist geschafft. Ich bin müde.", "bed", "bSleep");
   if (n.fun < 60) return w("Mir ist langweilig. Tanzen wir?", "living", "bDance");
   return w("Mir geht es richtig gut. Danke, dass du an alles denkst! 💜", room, null);

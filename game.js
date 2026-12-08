@@ -135,7 +135,7 @@ const allDone = () => Object.entries(TASKS).every(([k, t]) => (S.done[k] || 0) >
 function idleText() {
   const n = S.needs;
   if (S.sleeping) return S.sleepSec >= SLEEP_NEEDED ? "☀️ Ich bin ausgeschlafen! Weck mich."
-                       : `Zzz … Zzz … (${Math.floor(S.sleepSec / SLEEP_NEEDED * 100)} %)`;
+                       : "Zzz … Zzz … 💤";
   if (S.mess && room !== "park") return "Ups, mir ist ein Malheur passiert. Wischst du es weg?";
   if (S.poop && room === "park") return "Räum bitte mein Häufchen mit der Tüte weg.";
   if (n.potty < 30) return room === "park" ? "Ich muss mal! Tipp auf Pipi & Kaka." : "Ich muss mal! Schnell raus!";
@@ -350,8 +350,8 @@ async function eat(key) {
   // Futter in den Napf, hinlaufen, Kopf runter und fressen
   const water = key === "water";
   $("things").insertAdjacentHTML("beforeend", water
-    ? '<ellipse id="bite" cx="337" cy="438" rx="31" ry="6" fill="#5ec3f2"/>'
-    : `<g id="bite">${[[322,442,22],[352,442,22],[337,438,26]].map(([x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${f.icon}</text>`).join("")}</g>`);
+    ? '<ellipse id="bite" cx="295" cy="436" rx="39" ry="8" fill="#5ec3f2"/>'
+    : `<g id="bite">${[[278,441,22],[312,441,22],[295,437,26]].map(([x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${f.icon}</text>`).join("")}</g>`);
   say(`${water ? "Wasser" : f.name} ist im Napf …`);
   $("dog").classList.add("outside"); face(false);
   $("dog").classList.add("walk"); moveDog(145, 240, .75, 700); await wait(700);
@@ -379,7 +379,7 @@ let rub = null, lastPt = null;
 function startRub(opts) {
   stopRub();
   rub = { ...opts, n:0 };
-  $(opts.button).classList.add("on");
+  $(opts.button)?.classList.add("on");
   $("tool").textContent = opts.tool;
   say(opts.text, 600000);
 }
@@ -399,8 +399,6 @@ function rubAt(e) {
   lastPt = { x:e.clientX, y:e.clientY };
   rub.n++;
   rub.each(e);
-  if (rub.n >= rub.count) { const done = rub.done; stopRub(); done(); }
-  else say(`${rub.text} (${rub.n}/${rub.count})`, 600000);
 }
 $("room").addEventListener("pointerdown", rubAt);
 $("room").addEventListener("pointermove", rubAt);
@@ -440,7 +438,6 @@ function brushFur() {
 
 /* ---------- Schlafen und neuer Tag ---------- */
 function goSleep() {
-  if (S.needs.energy > 70 && !allDone()) return say("Ich bin noch nicht müde. Spiel mit mir oder erledige die Aufgaben (📋).", 4000);
   S.sleeping = true; S.sleepSec = 0; sayUntil = 0;
   beep(523, 440, 349, 262);
   goto("bed", true); save();

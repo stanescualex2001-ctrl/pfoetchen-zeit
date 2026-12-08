@@ -4,8 +4,8 @@
 /* ---------- Tageszeit: je mehr erledigt ist, desto später wird es ---------- */
 function dayTime() {
   if (S.sleeping) return "night";
-  const done = Object.entries(TASKS).reduce((sum, [k, t]) => sum + Math.min(S.done[k] || 0, t.goal), 0);
-  return done < 3 ? "morning" : done < 6 ? "noon" : "evening";
+  const minutes = (S.dayClock || 0) / 60;
+  return minutes < 7 ? "morning" : minutes < 15 ? "noon" : "evening";
 }
 const TIMES = { morning:"🌅 Morgen", noon:"☀️ Mittag", evening:"🌆 Abend", night:"🌙 Nacht" };
 
@@ -114,7 +114,7 @@ function leashStep(now) {
     leash.offset += dir * speed * dt;
     leash.meters += speed * dt / 16;
     leash.center += ((200 - dir * 45) - leash.center) * dt * 2;
-    $("scroll").setAttribute("transform", `translate(${-(((leash.offset % 800) + 800) % 800)} 0)`);
+    $("scroll").setAttribute("transform", `translate(${-(((leash.offset % STREET_W) + STREET_W) % STREET_W)} 0)`);
   }
   $("dog").classList.toggle("walk", speed > 0);
 
@@ -124,24 +124,19 @@ function leashStep(now) {
   const neckX = left + (flipped ? 75 : 225) * SIDE_S, neckY = SIDE_Y + 182 * SIDE_S, h = leash.hand;
   $("leash").innerHTML = `<path d="M${neckX} ${neckY} Q${(neckX + h.x) / 2} ${Math.max(neckY, h.y) + 35} ${h.x} ${h.y}" fill="none" stroke="#c9182f" stroke-width="5" stroke-linecap="round"/>
     <circle cx="${h.x}" cy="${h.y}" r="20" fill="#fff" opacity=".75"/><text x="${h.x}" y="${h.y + 11}" font-size="30" text-anchor="middle">✊</text>
-    <rect x="110" y="214" width="180" height="26" rx="13" fill="#fff" stroke="#1d1424" stroke-width="2"/><rect x="112" y="216" width="${Math.min(176, leash.meters * 1.76)}" height="22" rx="11" fill="#5fd98a"/>
-    <text x="200" y="232" font-size="13" font-weight="700" text-anchor="middle">${Math.floor(Math.min(100, leash.meters))} von 100 m</text>`;
+`;
 
-  if (leash.meters >= leash.next && leash.next < 100) {
-    const found = [["🎁", "Ein Geschenk!"], ["⛄", "Hallo, Schneemann!"], ["🐾", "Schnüffel … Spuren!"], ["🍪", "Mmh, es duftet nach Plätzchen!"]][leash.next / 20 - 1];
-    say(found[1]); float(found[0]); beep(880, 988); S.coins += 2; leash.next += 20; render();
-  }
-  if (leash.meters >= 100) {
-    stopLeash();
-    add("fun", 30); add("energy", -12); S.coins += 8;
-    say("100 Meter geschafft! Du führst mich toll. 🐾", 5000); anim("jump"); beep(523, 659, 784, 1047);
-    return task("walk");
+  if (leash.meters >= leash.next) {
+    const finds = [["🎁", "Ein Geschenk!"], ["⛄", "Hallo, Schneemann!"], ["🐾", "Schnüffel … Spuren!"], ["🍪", "Mmh, es duftet nach Plätzchen!"], ["❄️", "Der Schnee kitzelt!"]];
+    const found = finds[Math.floor(Math.random() * finds.length)];
+    say(found[1]); float(found[0]); beep(880, 988); S.coins += 2; add("fun", 5); add("energy", -2); leash.next += 20; render();
   }
   requestAnimationFrame(leashStep);
 }
 
 function stopLeash() {
   if (!leash) return;
+  if (leash.meters > 10) task("walk");
   leash = null;
   $("leash").innerHTML = "";
   $("dog").classList.remove("walk");

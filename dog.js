@@ -241,14 +241,30 @@ const house = x => `<rect x="${x}" y="285" width="85" height="80" fill="#b4483b"
 const lamp = x => `<rect x="${x-3}" y="270" width="6" height="105" fill="#333a4a"/><circle cx="${x}" cy="262" r="22" fill="#ffe08a" opacity=".35"/><circle cx="${x}" cy="264" r="9" fill="#ffe08a" ${O}/>`;
 /* ---------- Leben draußen: Leute, andere Hunde, Katze ---------- */
 const limb = (cls, x, y, len, color, w) => `<path class="${cls}" style="transform-origin:${x}px ${y}px" d="M${x} ${y} v${len}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-/* Figur mit Füßen bei (0,0), schaut nach rechts */
-const person = (coat, hat, scale = 1) => `<g transform="scale(${scale})">
-  ${limb("pleg a", -3, -30, 28, "#33304a", 8)}${limb("pleg b", 3, -30, 28, "#45415f", 8)}
-  <path d="M-13 -28 Q-14 -64 0 -66 Q14 -64 13 -28 Z" fill="${coat}" ${O}/>
-  ${limb("pleg b", 0, -56, 22, coat, 7)}
-  <circle cx="1" cy="-77" r="11" fill="#f1c7a3" ${O}/><circle cx="6" cy="-78" r="1.8" fill="#222"/>
-  <path d="M-11 -80 Q1 -101 13 -80 Z" fill="${hat}" ${O}/><circle cx="1" cy="-93" r="4" fill="#fff"/>
-  <path d="M-9 -64 q10 7 19 0" stroke="${hat}" stroke-width="6" fill="none"/></g>`;
+/* Mensch mit Fuessen bei (0,0), schaut nach rechts: Hose, Stiefel, Mantel, Arme, Gesicht, Haare */
+const pantsLeg = (cls, x, color) => `<g class="pleg ${cls}" style="transform-origin:${x}px -42px">
+  <path d="M${x-7} -44 L${x+7} -44 L${x+6} -8 L${x-5} -8 Z" fill="${color}" ${O}/>
+  <path d="M${x-6} -11 h11 q10 1 10 11 h-21 z" fill="#4a2c1d" ${O}/></g>`;
+const arm = (cls, coat) => `<g class="pleg ${cls}" style="transform-origin:0px -76px">
+  <path d="M-6 -78 Q6 -80 7 -70 L9 -48 Q3 -43 -2 -48 L-6 -70 Z" fill="${coat}" ${O}/><circle cx="4" cy="-45" r="5.5" fill="#c9182f" ${O}/></g>`;
+const HAIR = ["#5a3320", "#222", "#d9a441", "#8a4b2e"];
+const person = (coat, hat, scale = 1) => {
+  const hair = HAIR[(coat.charCodeAt(1) + hat.charCodeAt(2)) % HAIR.length];
+  return `<g transform="scale(${scale})">
+  <ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".15"/>
+  ${pantsLeg("a", -7, "#2f3550")}${pantsLeg("b", 7, "#3d4468")}
+  <path d="M-17 -38 Q-20 -80 -8 -85 Q0 -88 9 -85 Q20 -80 18 -38 Q0 -32 -17 -38 Z" fill="${coat}" ${O}/>
+  <path d="M3 -80 V-38" stroke="#000" stroke-width="1.5" opacity=".35"/>${dots("#ffd34d", [[7,-70],[7,-58],[7,-47]], 2)}
+  <path d="M-16 -42 Q0 -36 17 -42" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>
+  ${arm("b", coat)}
+  <path d="M-14 -101 Q-18 -78 -8 -84 L-6 -100 Z" fill="${hair}"/>
+  <ellipse cx="1" cy="-99" rx="13" ry="15" fill="#f1c7a3" ${O}/>
+  <ellipse cx="6" cy="-101" rx="2" ry="2.6" fill="#2a1d22"/><path d="M12 -100 q5 3 0 6" fill="none" stroke="#b87f5f" stroke-width="1.8"/>
+  <path d="M3 -90 q5 4 9 0" fill="none" stroke="#a8433f" stroke-width="2" stroke-linecap="round"/><circle cx="2" cy="-94" r="3" fill="#ee8f86" opacity=".6"/>
+  <path d="M-13 -103 Q-9 -112 12 -109 Q4 -104 -4 -105 Z" fill="${hair}"/>
+  <path d="M-14 -106 Q-10 -128 6 -125 Q17 -121 15 -108 Q0 -114 -14 -106 Z" fill="${hat}" ${O}/><circle cx="-2" cy="-128" r="5.5" fill="#fff"/>
+  <path d="M-10 -86 Q1 -79 12 -86" stroke="${hat}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-6 -83 l-6 20" stroke="${hat}" stroke-width="6" stroke-linecap="round"/></g>`;
+};
 const miniDog = (fur, spot) => `${[-14, -7, 9, 16].map((x, i) => limb("pleg " + (i % 2 ? "a" : "b"), x, -14, 12, fur, 5)).join("")}
   <ellipse cx="0" cy="-18" rx="22" ry="11" fill="${fur}" ${O}/><circle cx="22" cy="-28" r="10" fill="${fur}" ${O}/>
   <ellipse cx="16" cy="-28" rx="5" ry="10" fill="${spot}" ${O}/><circle cx="25" cy="-30" r="2" fill="#111"/><circle cx="32" cy="-26" r="3" fill="#111"/>
@@ -301,7 +317,7 @@ const SCENES = {
        <rect x="20" y="310" width="170" height="80" fill="#a52a3a" ${O}/><rect x="12" y="298" width="186" height="16" rx="5" fill="#1d1424"/>
        <text x="30" y="296" font-size="30">🍪</text><text x="90" y="296" font-size="30">🕯️</text>
        <rect x="290" y="180" width="90" height="210" rx="12" fill="#e9eef2" ${O}/><path d="M290 260 h90 M303 220 v25 M303 275 v40" ${O}/>`,
-    front:`<g id="bowl"><path d="M300 438 h74 l-10 30 h-54 z" fill="#c9182f" ${O}/><ellipse cx="337" cy="438" rx="37" ry="8" fill="#8a5a2b" ${O}/></g>` },
+    front:`<g id="bowl"><path d="M251 436 h88 l-12 34 h-64 z" fill="#c9182f" ${O}/><ellipse cx="295" cy="436" rx="44" ry="11" fill="#5a2a20" ${O}/></g>` },
   bath: { back: wall("#d6f1ff", "#4d3a63") +
       `<path d="M-200 150 h800 M-200 220 h800 M-200 290 h800 M40 -100 v480 M120 -100 v480 M200 -100 v480 M280 -100 v480 M360 -100 v480" stroke="#aedcf2" stroke-width="3"/>
        <rect x="275" y="190" width="80" height="105" rx="40" fill="#eefaff" ${O}/>
