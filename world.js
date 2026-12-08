@@ -39,6 +39,7 @@ function looks() {
 /* ---------- Räume und Etagen ---------- */
 Object.assign(ROOMS, {
   meadow: { icon:"🦴", label:"Hundewiese" },
+  agility:{ icon:"🏆", label:"Sport" },
   salon:  { icon:"✂️", label:"Salon" },
   vet:    { icon:"🩺", label:"Tierarzt" },
   bus:    { icon:"🚌", label:"Bus" },
@@ -49,11 +50,11 @@ const FLOORS = {
   ground: { label:"🏠 Erdgeschoss", rooms:["living", "kitchen"] },
   first:  { label:"🛁 1. Stock",    rooms:["bath", "closet", "styling"] },
   second: { label:"🛏️ 2. Stock",    rooms:["bed", "pool"] },
-  out:    { label:"🌲 Raus",        rooms:["park", "meadow", "bus"] },
+  out:    { label:"🌲 Raus",        rooms:["park", "meadow", "agility", "bus"] },
   town:   { label:"🏙️ Stadt",       rooms:["salon", "vet"] }
 };
 const TRIPS = ["paris", "london"];
-const OUTSIDE = ["park", "bus", "paris", "london"];
+const OUTSIDE = ["park", "agility", "bus", "paris", "london"];
 const floorOf = r => TRIPS.includes(r) ? "out" : Object.keys(FLOORS).find(f => FLOORS[f].rooms.includes(r));
 for (const [k, r] of Object.entries(ROOMS)) {
   if ($("go-" + k)) continue;
@@ -80,6 +81,7 @@ goto = (next, force) => {
   couch = false;
   $("spots") && ($("spots").innerHTML = "");
   $("patch")?.remove();
+  document.querySelectorAll(".prop, #nightlight").forEach(p => p.remove());
   prevGoto(next, force);
   if (room !== next) return;                                  // wurde abgelehnt
   const to = floorOf(room);
@@ -133,11 +135,13 @@ actions = () => {
             ["🦷", "Zähne", VET.mouth, "bMouth"], ["🐞", "Fell absuchen", VET.ticks, "bTicks"], ["🩹", "Pflaster", VET.paw, "bPaw"], ["💉", "Impfen", VET.shot, "bShot"], ["💊", "Wurmkur", VET.worm, "bWorm"]],
     meadow:[["🐕", "Sitz", TRICKS.sit, "bSit"], ["🛌", "Platz", TRICKS.down, "bDown"], ["🙋", "Männchen", TRICKS.beg, "bBeg"], ["🔄", "Rolle", TRICKS.roll, "bRoll"], ["🐾", "Pfote", TRICKS.paw, "bGivePaw"],
             ["🥏", "Frisbee", frisbee, "bFrisbee"], ["🧶", "Zerrspiel", tug, "bTug"], ["👃", "Schnüffeln", sniff, "bSniff"], ["🕳️", "Buddeln", dig, "bDig"], ["🐩", "Freunde", friends, "bFriends"]],
+    agility:[["🚧", "Hürde", () => sport("hurdle"), "bHurdle"], ["🚩", "Slalom", () => sport("slalom"), "bSlalom"], ["🕳️", "Tunnel", () => sport("tunnel"), "bTunnel"], ["🏆", "Ganzer Parcours", () => sport("hurdle", "slalom", "tunnel"), "bCourse"],
+            ["🛷", "Schlitten", () => sport("sled"), "bSled"], ["❄️", "Flocken fangen", catchFlakes, "bFlakes"], ["💨", "Schütteln", () => sport("shake"), "bShake"], ["💧", "Trinkpause", () => sport("drink"), "bDrink"]],
     bus:   [["🗼", "Nach Paris", () => travel("paris"), "bParis"], ["🎡", "Nach London", () => travel("london"), "bLondon"]],
     paris: [["📸", "Foto machen", photo, "bPhoto"], ["🥖", "Hunde-Crêpe", () => snack("🥞", "Oh là là, lecker!"), "bSnack"], ["🎀", "Souvenir", () => dress("beret"), "bSouvenir"], ["🚌", "Nach Hause", () => travel("bus"), "bHome"]],
     london:[["📸", "Foto machen", photo, "bPhoto"], ["🍪", "Hunde-Keks", () => snack("🍪", "Very tasty!"), "bSnack"], ["🎩", "Souvenir", () => dress("tophat"), "bSouvenir"], ["🚌", "Nach Hause", () => travel("bus"), "bHome"]]
   };
-  if (lists[room]) return fill(lists[room]);
+  if (lists[room]) { fill(lists[room]); if (room === "agility") $("actions").style.setProperty("--cols", 4); return; }
 
   prevActions();
   const box = $("actions"), more = list => list.forEach(a => box.appendChild(button(a)));
@@ -147,7 +151,7 @@ actions = () => {
     box.style.setProperty("--cols", 5);
   }
   if (room === "bath") { more([["🐾", "Pfoten waschen", paws, "bPaws"]]); box.style.setProperty("--cols", 4); }
-  if (room === "bed" && !S.sleeping) { more([["📖", "Geschichte", story, "bStory"], ["🧸", "Teddy", teddy, "bTeddy"]]); box.style.setProperty("--cols", 3); }
+  if (room === "bed" && !S.sleeping) { more([["📖", "Geschichte", story, "bStory"], ["🧸", "Teddy", teddy, "bTeddy"], ["🎵", "Schlaflied", lullaby, "bLullaby"], ["🌙", "Nachtlicht", nightLight, "bNight"]]); box.style.setProperty("--cols", 5); }
   if (room === "kitchen") {
     for (const b of box.querySelectorAll('[id^="food-"]')) {
       const k = b.id.slice(5);
@@ -581,6 +585,86 @@ const teddy = () => {
   $("things").insertAdjacentHTML("beforeend", '<text id="teddy" x="325" y="372" font-size="52" text-anchor="middle">🧸</text>');
   say("Mein Teddy! Jetzt schlafe ich besser.", 4000); anim("jump"); add("fun", 8); render(); save();
 };
+
+/* ---------- Hunde-Sport: ein Hund braucht Bewegung für Körper und Kopf ---------- */
+SCENES.agility = { back: sky("#7fb2e6", "#e2f1ff", "sportsky") +
+  `<path d="M-200 345 Q60 270 200 335 Q330 280 600 340 V380 H-200 Z" fill="#cfe3f3"/><rect x="-200" y="365" width="800" height="210" fill="#f4f9ff"/>
+   <path d="M-200 425 H600 V478 H-200 Z" fill="#d5e2ee"/>${xmasTree(52, 372, 120)}${xmasTree(345, 368, 140)}` +
+  sign(200, 215, 170, "Hunde-Sport", "#c9182f") + lights(120), front:"" };
+
+const prop = html => $("things").insertAdjacentHTML("beforeend", `<g class="prop">${html}</g>`);
+const clearProps = () => document.querySelectorAll(".prop").forEach(p => p.remove());
+const hop = (ms = 900) => $("dog").animate([{ transform:"none" }, { transform:"translateY(-120px) rotate(-8deg)" }, { transform:"none" }], { duration:ms, easing:"ease-in-out" });
+
+const COURSE = {
+  async hurdle() {
+    say("Spring über die Hürde!", 3000);
+    prop('<path d="M178 462 v-48 M232 462 v-48" stroke="#6b3f1d" stroke-width="8"/><path d="M178 420 h54 M178 436 h54" stroke="#e0314b" stroke-width="7"/>');
+    await walkTo(-20, 700); face(false); beep(400, 600, 900); hop(1300); await walkTo(210, 1300);
+  },
+  async slalom() {
+    say("Slalom! Rechts, links, rechts …", 3000);
+    prop([70, 150, 230, 310].map((x, i) => `<path d="M${x} 466 v-66" stroke="${i % 2 ? "#7b3fbf" : "#e0314b"}" stroke-width="8" stroke-linecap="round"/>`).join(""));
+    await walkTo(-20, 700);
+    $("dog").animate([0, -22, 14, -22, 14, -22, 0].map(y => ({ transform:`translateY(${y}px)` })), { duration:2400 });
+    for (let i = 0; i < 4; i++) setTimeout(() => beep(500 + i * 120), i * 550);
+    await walkTo(220, 2400);
+  },
+  async tunnel() {
+    say("Ab durch den Tunnel!", 3000);
+    await walkTo(-30, 700);
+    prop('<path d="M105 468 V420 Q105 362 160 362 H250 Q305 362 305 420 V468 Z" fill="#7b3fbf" stroke="#1d1424" stroke-width="4"/>' +
+      [150, 195, 240].map(x => `<path d="M${x} 364 V468" stroke="#5a2a92" stroke-width="5"/>`).join(""));
+    beep(300, 250, 200); await walkTo(230, 2400);
+  },
+  async sled() {
+    say("Schlittenfahrt! Huiiii! 🛷", 3000);
+    moveDog(250, 260, .65, 0); face(true);
+    prop('<g id="sled"><path d="M-70 0 H62 M-70 0 q-16 -4 -12 -22 M-52 -16 v16 M44 -16 v16" fill="none" stroke="#6b3f1d" stroke-width="7" stroke-linecap="round"/><rect x="-66" y="-24" width="128" height="10" rx="4" fill="#c9182f" stroke="#1d1424" stroke-width="3"/></g>');
+    $("sled").animate([{ transform:"translate(348px, 464px)" }, { transform:"translate(52px, 464px)" }], { duration:2600, fill:"forwards", easing:"ease-in-out" });
+    await wait(50); moveDog(-46, 260, .65, 2600); beep(523, 659, 784, 1047, 784, 1047); await wait(2800);
+  },
+  async shake() {
+    say("Brrr, Schnee im Fell! Schüttel, schüttel!", 3000);
+    $("dog").animate([-7, 7, -9, 9, -9, 9, -6, 6, 0].map(a => ({ transform:`rotate(${a}deg)` })), { duration:1400 });
+    for (let i = 0; i < 9; i++) { float("❄️"); beep(200 + i % 2 * 60); await wait(150); }
+  },
+  async drink() {
+    say("Trinkpause! Nach dem Sport braucht ein Hund Wasser.", 3000);
+    prop('<ellipse cx="288" cy="450" rx="34" ry="9" fill="#4fb3ff" stroke="#1d1424" stroke-width="3"/><path d="M254 450 l8 18 h52 l8 -18" fill="#e0314b" stroke="#1d1424" stroke-width="3"/>');
+    await walkTo(120, 900); face(false); $("dog").classList.add("eating");
+    for (let i = 0; i < 6; i++) { beep(700); await wait(300); }
+    $("dog").classList.remove("eating"); add("water", 25); add("potty", -8);
+  }
+};
+async function sport(...names) {
+  busy = true;
+  for (const n of names) { clearProps(); await COURSE[n](); add("fun", 8); add("energy", -2); render(); }
+  if (names.length > 1) { clearProps(); say("🏆 Ganzer Parcours geschafft! Mimy ist Siegerin!", 5000); float("🏆"); beep(523, 659, 784, 1047); await anim("jump"); }
+  await walkTo(102, 600); face(false); clearProps(); busy = false; save(); render();
+}
+function catchFlakes() {
+  if ($("things").querySelector(".catch")) return;
+  say("Fang die Schneeflocken! Tipp sie an.", 600000);
+  for (let i = 0; i < 8; i++)
+    prop(`<text class="catch" x="${35 + Math.random() * 330}" y="${190 + Math.random() * 170}" font-size="38" text-anchor="middle" style="cursor:pointer">❄️</text>`);
+  $("things").querySelectorAll(".catch").forEach(f => f.onpointerdown = e => {
+    e.stopPropagation(); f.parentNode.remove(); float("✨", e.clientX, e.clientY); beep(1200); hop(500);
+    if (!$("things").querySelector(".catch")) { sayUntil = 0; say("Alle gefangen! ❄️", 3000); add("fun", 15); render(); save(); }
+  });
+}
+
+/* ---------- Gute Nacht ---------- */
+async function lullaby() {
+  say("🎵 La, le, lu … schlaf schön, kleine Mimy.", 5000);
+  for (const f of [392, 392, 440, 392, 523, 494, 392, 330]) { beep(f); float("🎵"); await wait(420); }
+  add("fun", 6); render(); save();
+}
+function nightLight() {
+  if ($("nightlight")) { $("nightlight").remove(); return say("Nachtlicht aus."); }
+  $("things").insertAdjacentHTML("beforeend", '<g id="nightlight"><circle cx="66" cy="320" r="46" fill="#ffe27a" opacity=".35"/><text x="66" y="336" font-size="44" text-anchor="middle">🌙</text></g>');
+  say("Das Nachtlicht leuchtet. Keine Angst im Dunkeln!", 4000); beep(660);
+}
 
 /* ---------- Start ---------- */
 $("tasks").remove();
