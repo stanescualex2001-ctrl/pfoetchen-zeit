@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2a1440">
+<title>Pfötchen-Zeit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="who"><h1 id="title">🐾 Pfötchen-Zeit</h1><small id="day">Tag 1</small></div>
+    <div class="chip">⭐ <span id="stars">0</span></div>
+    <div class="chip">💰 <span id="coins">0</span></div>
+    <button id="tasks" aria-label="Aufgaben">📋</button>
+    <button id="mute" aria-label="Ton an oder aus">🔊</button>
+  </header>
+  <div id="needs"></div>
+  <div id="room">
+    <svg id="stage" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax slice">
+      <g id="back"></g>
+      <g id="dogPos"><g id="dog" aria-label="Deine Shih-Tzu-Hündin"></g></g>
+      <g id="front"></g>
+      <g id="things"></g>
+    </svg>
+    <div id="dark"></div>
+    <div id="bubble">Hallo!</div>
+    <div id="tool"></div>
+  </div>
+  <div id="actions"></div>
+  <nav id="rooms"></nav>
+</div>
+<div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+<script src="dog.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
