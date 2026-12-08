@@ -216,3 +216,13 @@ header { background:linear-gradient(90deg, #1b1226, #34204f); }
 #actions button.on { background:#ffd9df; box-shadow:0 0 0 2px var(--rot); }
 #actions button:active { transform:scale(.96); }
 #back [stroke="#1d1424"], #front [stroke="#1d1424"], #leash [stroke="#1d1424"] { stroke:rgba(35,22,45,.38); stroke-width:1.5px; }
+
+/* ---------- Entdecken ---------- */
+header #bDiscover { background:var(--rot); color:#fff; font-size:13px; border-radius:20px; padding:6px 11px; white-space:nowrap; }
+.tabs { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin:8px 0; }
+.tabs button { border:0; border-radius:16px; padding:5px 9px; font-size:12px; background:#eee8f6; }
+.tabs button.on { background:#34204f; color:#fff; }
+.things { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+.things button { border:1px solid #ded5ea; border-radius:12px; background:#fff; padding:7px 3px; font-size:11px; line-height:1.2; font-weight:600; }
+.things button span { display:block; font-size:24px; line-height:1.3; }
+.things button.seen { background:#f1eafb; border-color:#a06ae0; }

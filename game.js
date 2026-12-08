@@ -23,7 +23,7 @@ const TASKS = {
   walk: { text:"🌳 Draußen Gassi gehen",    goal:1 },
   focus:{ text:"🧠 Fokus-Runden schaffen",  goal:2 }
 };
-const SLEEP_NEEDED = 45;              // Sekunden Schlaf bis zum neuen Tag
+const SLEEP_NEEDED = 8;               // Sekunden Schlaf bis zum neuen Tag
 
 const fresh = () => ({
   name:"", coins:20, stars:0, mute:false, last:Date.now(),
