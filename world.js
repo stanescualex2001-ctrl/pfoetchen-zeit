@@ -25,13 +25,14 @@ $("mk-hair").insertAdjacentHTML("beforebegin", '<g id="longfur"></g>');
 $("wear-neck").insertAdjacentHTML("beforebegin", '<g id="hairstyle"></g>');
 $("wear-feet").insertAdjacentHTML("beforebegin", '<g id="claws"></g>');
 const LONG = longFur();
-const furAge = () => S.dayNo - S.cutDay;                      // 0 = frisch geschnitten, ab 3 Tagen wieder lang
+// Nach einem Tag (geschlafen oder 24 Stunden später) ist das Fell wieder lang
+const furLong = () => S.dayNo > S.cutDay || (S.cutTime > 0 && Date.now() - S.cutTime > 864e5);
 const nailsLong = () => S.dayNo - S.nailDay >= 3;
 const CLAWS = [103, 118, 133, 167, 182, 197];
 function looks() {
-  const age = furAge(), g = $("longfur");
-  g.innerHTML = age >= 1 ? LONG : "";
-  g.style.opacity = age >= 3 ? 1 : .45;
+  const g = $("longfur");
+  g.innerHTML = furLong() ? LONG : "";
+  g.style.opacity = 1;
   $("hairstyle").innerHTML = HAIRSTYLES[S.style || 0].svg();
   $("claws").innerHTML = nailsLong() ? CLAWS.map(x => `<path class="claw" d="M${x-3} 279 q3 13 7 10 q-1 -5 -1 -10 z" fill="#3a2a2a" stroke="#f4eef0" stroke-width="1.5"/>`).join("") : "";
 }
@@ -280,14 +281,14 @@ const salonScent = () => price(2) && care({ id:"bScent", tool:"🧴", text:"Spr�
 const massage = () => care({ id:"bMassage", tool:"✋", text:"Massiere mich ganz sanft.", float:"💜", sound:330,
   each:() => { add("fun", 1); render(); }, result:"Ooooh, das tut gut … 😌" });
 function salonCut() {
-  if (furAge() === 0) return say("Mein Fell ist schon ganz frisch geschnitten.");
+  if (!furLong()) return say("Mein Fell ist schon ganz frisch geschnitten.");
   if (!price(6)) return;
   $("spots").innerHTML = ""; homeSpot();
   begin({ button:"bCut", zone:"dog", step:30, tool:"✂️", text:"Schneide mein Fell. Schnipp, schnapp!",
     each:e => { float(rub.n % 2 ? "〰️" : "✂️", e.clientX, e.clientY); beep(1100, 900); if (rub.n > 5) $("longfur").style.opacity = Math.max(0, 1 - rub.n / 20); },
     done:n => {
       if (!n) { S.coins += 6; return say("Wir haben noch nichts geschnitten. Geld zurück."); }
-      S.cutDay = S.dayNo; looks(); save(); anim("spin"); say("Neuer Haarschnitt! In 3 Tagen ist es wieder lang.", 5000);
+      S.cutDay = S.dayNo; S.cutTime = Date.now(); looks(); save(); anim("spin"); say("Neuer Haarschnitt! Bis morgen wächst es wieder nach.", 5000);
     } });
 }
 function salonStyle() {
