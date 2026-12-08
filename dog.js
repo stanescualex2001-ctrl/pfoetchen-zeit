@@ -239,8 +239,52 @@ const snowman = (x, y) => `<g stroke="#8aa3bd" stroke-width="2.5" fill="#fff"><c
   <path d="M${x-16} ${y-56} q16 9 32 0" stroke="#c9182f" stroke-width="7" fill="none"/><rect x="${x-11}" y="${y-98}" width="22" height="17" fill="#1d1424"/><rect x="${x-17}" y="${y-83}" width="34" height="5" fill="#1d1424"/>`;
 const house = x => `<rect x="${x}" y="285" width="85" height="80" fill="#b4483b" ${O}/><path d="M${x-10} 290 L${x+42} 245 L${x+95} 290 Z" fill="#fff" ${O}/><rect x="${x+13}" y="305" width="24" height="24" fill="#ffe08a" ${O}/><rect x="${x+52}" y="320" width="22" height="45" fill="#5a3320" ${O}/>`;
 const lamp = x => `<rect x="${x-3}" y="270" width="6" height="105" fill="#333a4a"/><circle cx="${x}" cy="262" r="22" fill="#ffe08a" opacity=".35"/><circle cx="${x}" cy="264" r="9" fill="#ffe08a" ${O}/>`;
-/* Straße zum Spazieren: wiederholt sich alle 400 Einheiten */
-const street = xmasTree(60, 405, 190) + house(150) + snowman(300, 385) + lamp(375);
+/* ---------- Leben draußen: Leute, andere Hunde, Katze ---------- */
+const limb = (cls, x, y, len, color, w) => `<path class="${cls}" style="transform-origin:${x}px ${y}px" d="M${x} ${y} v${len}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+/* Figur mit Füßen bei (0,0), schaut nach rechts */
+const person = (coat, hat, scale = 1) => `<g transform="scale(${scale})">
+  ${limb("pleg a", -3, -30, 28, "#33304a", 8)}${limb("pleg b", 3, -30, 28, "#45415f", 8)}
+  <path d="M-13 -28 Q-14 -64 0 -66 Q14 -64 13 -28 Z" fill="${coat}" ${O}/>
+  ${limb("pleg b", 0, -56, 22, coat, 7)}
+  <circle cx="1" cy="-77" r="11" fill="#f1c7a3" ${O}/><circle cx="6" cy="-78" r="1.8" fill="#222"/>
+  <path d="M-11 -80 Q1 -101 13 -80 Z" fill="${hat}" ${O}/><circle cx="1" cy="-93" r="4" fill="#fff"/>
+  <path d="M-9 -64 q10 7 19 0" stroke="${hat}" stroke-width="6" fill="none"/></g>`;
+const miniDog = (fur, spot) => `${[-14, -7, 9, 16].map((x, i) => limb("pleg " + (i % 2 ? "a" : "b"), x, -14, 12, fur, 5)).join("")}
+  <ellipse cx="0" cy="-18" rx="22" ry="11" fill="${fur}" ${O}/><circle cx="22" cy="-28" r="10" fill="${fur}" ${O}/>
+  <ellipse cx="16" cy="-28" rx="5" ry="10" fill="${spot}" ${O}/><circle cx="25" cy="-30" r="2" fill="#111"/><circle cx="32" cy="-26" r="3" fill="#111"/>
+  <path d="M-20 -22 q-12 -4 -10 -16" stroke="${fur}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const owner = (coat, hat, fur, spot) => `<path d="M2 -40 Q26 -18 50 -24" fill="none" stroke="#c9182f" stroke-width="2"/>${person(coat, hat)}<g transform="translate(34 0)">${miniDog(fur, spot)}</g>`;
+/* Läuft quer durchs Bild: dir 1 = nach rechts, -1 = nach links */
+const walker = (cls, say_, y, secs, delay, dir, art, scale = .85) =>
+  `<g class="walker ${dir > 0 ? "right" : "left"} ${cls}" data-say="${say_}" style="animation-duration:${secs}s;animation-delay:-${delay}s">
+     <g transform="translate(0 ${y}) scale(${dir * scale} ${scale})">${art}</g></g>`;
+
+const PEOPLE =
+  walker("", "Frohe Weihnachten!", 372, 22, 2, 1, person("#2f6fb0", "#c9182f"), .75) +
+  walker("", "Wuff! Ein brauner Freund!", 392, 28, 12, -1, owner("#1f6b3a", "#7b3fbf", "#b57a45", "#7a4a25"), .85) +
+  walker("", "Hallo, kleiner Dalmatiner!", 380, 34, 27, 1, owner("#7b3fbf", "#1d1424", "#fff", "#222"), .8) +
+  walker("fast", "Der joggt aber schnell!", 398, 11, 5, -1, person("#e0314b", "#1f6b3a"), .9) +
+  walker("", "Ho ho ho! 🎅", 376, 40, 20, -1, person("#c9182f", "#c9182f") + '<circle cx="-16" cy="-48" r="13" fill="#8a5a2b" stroke="#1d1424" stroke-width="3"/><path d="M-6 -72 q8 18 16 0z" fill="#fff"/>', .95) +
+  walker("slide", "Juhu, Schlitten fahren!", 396, 15, 9, 1, '<path d="M-26 -4 h48 q10 0 8 -9 M-18 -4 v-8 M14 -4 v-8 M-24 -12 h42" stroke="#8a5a2b" stroke-width="4" fill="none"/><g transform="translate(-4 -2)">' + person("#ff8a1f", "#2f6fb0", .65) + '</g>', .9);
+
+const BIRDS = `<g class="walker right birds" style="animation-duration:19s"><path d="M0 200 q8 -9 16 0 q8 -9 16 0 M40 218 q6 -7 12 0 q6 -7 12 0 M16 236 q6 -7 12 0 q6 -7 12 0" fill="none" stroke="#33304a" stroke-width="3" stroke-linecap="round"/></g>`;
+
+/* Kahler Baum, an dem eine schwarze Katze hoch- und runterklettert */
+const catTree = x => `<path d="M${x-11} 385 L${x-7} 235 H${x+7} L${x+11} 385 Z" fill="#6b4423" ${O}/>
+  <path d="M${x} 262 L${x-48} 225 M${x} 245 L${x+46} 205 M${x} 235 L${x-8} 185 M${x-28} 240 L${x-52} 250 M${x+24} 224 L${x+50} 232" stroke="#6b4423" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M${x-46} 220 l22 17 M${x+22} 218 l22 -14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <g class="cat" data-say="Miau! Eine schwarze Katze klettert!"><g transform="translate(${x + 9} 345)">
+    <path class="cattail" d="M2 18 q22 6 16 30" fill="none" stroke="#121014" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-3 -12 l-12 -8 M-3 8 l-13 6" stroke="#121014" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="3" cy="0" rx="11" ry="22" fill="#121014"/><circle cx="2" cy="-27" r="11" fill="#121014"/>
+    <path d="M-8 -32 l-1 -14 l10 8z M4 -37 l10 -9 l-1 15z" fill="#121014"/>
+    <circle cx="-2" cy="-28" r="2.8" fill="#b8f04a"/><circle cx="7" cy="-28" r="2.8" fill="#b8f04a"/></g></g>`;
+const bench = x => `<path d="M${x-35} 358 h70 M${x-35} 345 h70 M${x-28} 345 v32 M${x+28} 345 v32" stroke="#8a5a2b" stroke-width="7"/><g transform="translate(${x} 368) scale(.7)">${person("#6d4a7e", "#2f6fb0")}</g>`;
+const stall = x => `<rect x="${x-40}" y="320" width="80" height="55" fill="#8a5a2b" ${O}/><path d="M${x-48} 322 L${x-36} 288 H${x+36} L${x+48} 322 Z" fill="#c9182f" ${O}/><path d="M${x-20} 290 l-5 30 M${x+4} 290 v30 M${x+22} 290 l7 30" stroke="#fff" stroke-width="8"/><text x="${x}" y="347" font-size="22" text-anchor="middle">🍪🍎🕯️</text>`;
+
+/* Straße zum Spazieren: wiederholt sich alle 800 Einheiten */
+const street = xmasTree(60, 405, 190) + house(135) + catTree(300) + lamp(375) +
+  stall(465) + snowman(560, 385) + bench(645) + xmasTree(740, 385, 120) + lamp(800);
 
 const SCENES = {
   living: { back: wall("#e0a070", "#8a4b2e") + bricks(130, 366) + planks + snowWindow(20, 165) + lights(120) +
@@ -292,6 +336,6 @@ const SCENES = {
        <rect x="-200" y="-300" width="800" height="680" fill="url(#sky)"/>
        <path d="M-200 340 Q0 245 120 320 Q260 240 600 330 V380 H-200 Z" fill="#c9def0"/>
        <rect x="-200" y="355" width="800" height="220" fill="#f4f9ff"/>
-       <g id="scroll">${[-400, 0, 400, 800].map(x => `<g transform="translate(${x} 0)">${street}</g>`).join("")}</g>
-       <path d="M-200 425 H600 V478 H-200 Z" fill="#d5e2ee"/>`, front:"" }
+       ${BIRDS}<g id="scroll">${[-800, 0, 800].map(x => `<g transform="translate(${x} 0)">${street}</g>`).join("")}</g>
+       <path d="M-200 425 H600 V478 H-200 Z" fill="#d5e2ee"/>${PEOPLE}`, front:"" }
 };

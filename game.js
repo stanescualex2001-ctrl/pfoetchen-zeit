@@ -347,12 +347,25 @@ async function eat(key) {
   const main = key === "water" ? "water" : "food";
   if (S.needs[main] > 85) { say(main === "water" ? "Ich habe gerade keinen Durst." : "Ich bin satt. Zu viel Futter macht Bauchweh!"); beep(300, 250); return; }
   busy = true;
-  $("things").insertAdjacentHTML("beforeend", `<text id="bite" x="200" y="372" font-size="44" text-anchor="middle">${f.icon}</text>`);
-  $("dog").classList.add("talk");
-  say(key === "water" ? "Schlabber, schlabber …" : "Mampf, mampf …");
-  for (let i = 0; i < 4; i++) { beep(220 + i % 2 * 60); await wait(350); const b = $("bite"); if (b) b.setAttribute("font-size", 40 - i * 9); }
-  $("dog").classList.remove("talk");
-  if ($("bite")) $("bite").remove();
+  // Futter in den Napf, hinlaufen, Kopf runter und fressen
+  const water = key === "water";
+  $("things").insertAdjacentHTML("beforeend", water
+    ? '<ellipse id="bite" cx="337" cy="438" rx="31" ry="6" fill="#5ec3f2"/>'
+    : `<g id="bite">${[[322,442,22],[352,442,22],[337,438,26]].map(([x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${f.icon}</text>`).join("")}</g>`);
+  say(`${water ? "Wasser" : f.name} ist im Napf …`);
+  $("dog").classList.add("outside"); face(false);
+  $("dog").classList.add("walk"); moveDog(145, 240, .75, 700); await wait(700);
+  $("dog").classList.remove("walk"); $("dog").classList.add("eating");
+  say(water ? "Schlabber, schlabber …" : "Mampf, mampf …", 4000);
+  for (let i = 0; i < 6; i++) {
+    beep(220 + i % 2 * 60); await wait(380);
+    const bite = $("bite"); if (bite) bite.style.opacity = 1 - (i + 1) / 6;
+  }
+  $("dog").classList.remove("eating"); await wait(350);
+  $("bite")?.remove();
+  $("dog").classList.add("walk"); face(true); moveDog(88, 240, .75, 600); await wait(600);
+  $("dog").classList.remove("walk", "outside"); face(false);
+  homeSpot();
   for (const [need, v] of Object.entries(f.gain)) add(need, v);
   add("potty", key === "water" ? -18 : -f.gain.food * .7);      // was rein geht, muss raus
   S.coins += 2;

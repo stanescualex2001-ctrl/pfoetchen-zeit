@@ -114,7 +114,7 @@ function leashStep(now) {
     leash.offset += dir * speed * dt;
     leash.meters += speed * dt / 16;
     leash.center += ((200 - dir * 45) - leash.center) * dt * 2;
-    $("scroll").setAttribute("transform", `translate(${-(((leash.offset % 400) + 400) % 400)} 0)`);
+    $("scroll").setAttribute("transform", `translate(${-(((leash.offset % 800) + 800) % 800)} 0)`);
   }
   $("dog").classList.toggle("walk", speed > 0);
 
@@ -156,6 +156,16 @@ function holdLeash(e) {
 }
 $("room").addEventListener("pointerdown", holdLeash);
 $("room").addEventListener("pointermove", holdLeash);
+
+/* Leute und Katze antippen */
+$("back").addEventListener("pointerdown", e => {
+  const who = e.target.closest("[data-say]");
+  if (!who || leash || busy) return;
+  const cat = who.classList.contains("cat");
+  say(who.dataset.say);
+  cat ? beep(880, 660) : beep(660, 880);
+  anim("jump");
+});
 
 /* ---------- Schneemann bauen ---------- */
 let snowParts = 0;

@@ -136,3 +136,22 @@ input { font:inherit; font-size:20px; text-align:center; width:100%; padding:10p
 #room[data-room="bath"] #wear-body, #room[data-room="bath"] #wear-head, #room[data-room="bath"] #wear-neck, #room[data-room="bath"] #wear-feet, #room[data-room="bath"] #wear-eyes,
 #room[data-room="pool"] #wear-body, #room[data-room="pool"] #wear-feet, #room[data-room="pool"] #wear-neck,
 #room.sleeping #wear-body, #room.sleeping #wear-head, #room.sleeping #wear-eyes, #room.sleeping #wear-feet { display:none; }
+
+/* ---------- Fressen aus dem Napf ---------- */
+#side-dog .head { transform-origin:205px 175px; }
+#dog.eating .head { transform:translate(0, 45px) rotate(55deg); animation:munch .3s ease-in-out .35s infinite alternate; }
+@keyframes munch { from { transform:translate(0, 42px) rotate(53deg); } to { transform:translate(0, 49px) rotate(58deg); } }
+
+/* ---------- Leben draußen ---------- */
+.walker { animation:goRight linear infinite; cursor:pointer; }
+.walker.left { animation-name:goLeft; }
+@keyframes goRight { from { transform:translateX(-120px); } to { transform:translateX(560px); } }
+@keyframes goLeft { from { transform:translateX(520px); } to { transform:translateX(-160px); } }
+.pleg.a { animation:swing .45s ease-in-out infinite alternate; }
+.pleg.b { animation:swing .45s ease-in-out infinite alternate-reverse; }
+.fast .pleg { animation-duration:.25s; }
+.slide .pleg { animation:none; }
+@keyframes swing { from { transform:rotate(22deg); } to { transform:rotate(-22deg); } }
+.cat { animation:climb 9s ease-in-out infinite; cursor:pointer; }
+@keyframes climb { 0%, 8% { transform:translateY(0); } 45%, 62% { transform:translateY(-92px); } 95%, 100% { transform:translateY(0); } }
+.cattail { transform-origin:2px 18px; animation:wag 1.2s ease-in-out infinite; }
